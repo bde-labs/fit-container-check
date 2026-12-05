@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Runs the tests on made-up FIT files built in memory. Offline, no file writes.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B -m unittest discover -s tests -t . -v
+set +e
+python3 -B -m fit_container_check > /dev/null 2>&1
+code=$?
+set -e
+if [ "$code" -ne 2 ]; then
+  echo "check: running with no files exited $code, expected 2" >&2
+  exit 1
+fi
+if find . -name __pycache__ | grep -q .; then
+  echo "check: __pycache__ was created" >&2
+  exit 1
+fi
+echo "check: OK"
